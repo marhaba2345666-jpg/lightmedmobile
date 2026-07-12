@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LIGHTSMED</title>
+<meta name="theme-color" content="#0f6b5c">
+<style>
+:root{
+  --primary:#0f6b5c;
+  --primary-dark:#0a4f44;
+  --bg:#f4f6f7;
+  --card:#ffffff;
+  --border:#dfe5e3;
+  --text:#1c2b28;
+  --muted:#6b7876;
+  --danger:#c0392b;
+  --radius:12px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  padding-bottom:70px;
+}
+.topbar{
+  background:var(--primary);
+  color:#fff;
+  padding:14px 16px 6px;
+  position:sticky;top:0;z-index:20;
+}
+.brand{font-size:1.3rem;font-weight:700;}
+.subbrand{font-size:.78rem;opacity:.85;margin-bottom:6px;}
+
+.tabs{
+  display:flex;overflow-x:auto;background:var(--primary-dark);
+  position:sticky;top:52px;z-index:19;
+}
+.tab-btn{
+  flex:1 0 auto;background:none;border:none;color:#dff2ee;
+  padding:10px 12px;font-size:.82rem;white-space:nowrap;cursor:pointer;
+  border-bottom:3px solid transparent;
+}
+.tab-btn.active{color:#fff;border-bottom-color:#fff;font-weight:600;}
+
+main{padding:12px;max-width:760px;margin:0 auto;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+.panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.panel-head h2{margin:0;font-size:1.1rem;}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+.btn{
+  background:#fff;border:1px solid var(--border);color:var(--text);
+  padding:9px 14px;border-radius:8px;font-size:.85rem;cursor:pointer;
+}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;}
+.btn:active{transform:scale(0.97);}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;margin-bottom:14px;
+}
+.card legend, fieldset.card > legend{
+  font-weight:700;color:var(--primary-dark);padding:0 6px;font-size:.95rem;
+}
+fieldset{border:none;padding:0;margin:0 0 14px 0;}
+fieldset.card{border:1px solid var(--border);border-radius:var(--radius);padding:14px 14px 4px;background:var(--card);}
+h4{margin:10px 0 6px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px;}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;
+  font-size:.9rem;background:#fff;color:var(--text);font-family:inherit;
+}
+textarea{resize:vertical;}
+.calc-input{background:#eef7f4;font-weight:600;}
+
+.choice select{margin-bottom:4px;}
+.choice .autre-input{margin-top:4px;display:none;}
+.choice .autre-input.show{display:block;}
+
+.subgrid{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:4px;align-items:center;}
+.calc-badge{
+  background:#eef7f4;color:var(--primary-dark);padding:6px 10px;border-radius:8px;
+  font-weight:700;font-size:.8rem;white-space:nowrap;text-align:center;
+}
+.calc-line{margin:6px 0 12px;font-size:.85rem;}
+
+.hdm-line{line-height:2.4;font-size:.9rem;}
+.hdm-line input{display:inline-block;width:160px;margin:2px 4px;}
+
+.hint{font-size:.8rem;color:var(--muted);margin-top:0;}
+
+.floating-actions{
+  position:sticky;bottom:0;display:flex;gap:8px;background:var(--bg);
+  padding:10px 0;border-top:1px solid var(--border);
+}
+.floating-actions .btn{flex:1;}
+
+.obs-list{display:flex;flex-direction:column;gap:10px;}
+.obs-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.obs-card .meta{flex:1;}
+.obs-card .meta .title{font-weight:700;}
+.obs-card .meta .sub{font-size:.78rem;color:var(--muted);}
+.obs-card .actions{display:flex;gap:6px;flex-wrap:wrap;}
+.obs-card .actions button{padding:6px 8px;font-size:.75rem;}
+.empty-state{text-align:center;color:var(--muted);padding:40px 10px;}
+
+.semio-menu{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;}
+.semio-chip{
+  flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:20px;
+  padding:8px 14px;font-size:.82rem;cursor:pointer;white-space:nowrap;
+}
+.semio-chip.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.semio-section h3{color:var(--primary-dark);margin-bottom:4px;font-size:.95rem;}
+.semio-section p{font-size:.88rem;line-height:1.5;margin-top:4px;}
+.semio-section{margin-bottom:16px;}
+.semio-svg{width:100%;max-width:340px;display:block;margin:10px auto;}
+
+.ia-chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.ia-msg{padding:10px 12px;border-radius:12px;max-width:88%;font-size:.88rem;line-height:1.4;}
+.ia-msg.bot{background:#fff;border:1px solid var(--border);align-self:flex-start;}
+.ia-msg.user{background:var(--primary);color:#fff;align-self:flex-end;}
+.ia-input-row{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0;}
+.ia-input-row input{flex:1;}
+
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--primary-dark);color:#fff;padding:10px 18px;border-radius:20px;
+  font-size:.85rem;opacity:0;pointer-events:none;transition:all .25s;z-index:50;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media print{
+  .topbar,.tabs,.floating-actions,.panel-head .head-actions,#btnNouvelle{display:none !important;}
+  body{padding:0;background:#fff;}
+  .tab-panel{display:none !important;}
+  #tab-form.print-active{display:block !important;}
+  .card{border:none;box-shadow:none;page-break-inside:avoid;}
+  input,textarea,select{border:none !important;background:none !important;}
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🩺 LIGHTSMED</div>
+  <div class="subbrand">Observation médicale hors-ligne</div>
+</header>
+
+<nav class="tabs" id="mainTabs">
+  <button class="tab-btn active" data-tab="tab-liste">📁 Historique</button>
+  <button class="tab-btn" data-tab="tab-form">📝 Nouvelle observation</button>
+  <button class="tab-btn" data-tab="tab-semio">📚 Sémiologie</button>
+  <button class="tab-btn" data-tab="tab-ia">🤖 Assistant IA</button>
+</nav>
+
+<main id="app">
+
+  <!-- ================= HISTORIQUE ================= -->
+  <section id="tab-liste" class="tab-panel active">
+    <div class="panel-head">
+      <h2>Mes observations enregistrées</h2>
+      <button class="btn btn-primary" id="btnNouvelle">+ Nouvelle observation</button>
+    </div>
+    <div id="listeObservations" class="obs-list"></div>
+  </section>
+
+  <!-- ================= FORMULAIRE ================= -->
+  <section id="tab-form" class="tab-panel">
+    <div class="panel-head">
+      <h2 id="formTitle">Nouvelle observation</h2>
+      <div class="head-actions">
+        <button class="btn" id="btnGenerateConclusion">⚙ Générer la conclusion</button>
+        <button class="btn btn-primary" id="btnSave">💾 Enregistrer</button>
+      </div>
+    </div>
+
+    <form id="obsForm" autocomplete="off">
+
+      <!-- IDENTITE -->
+      <fieldset class="card">
+        <legend>1. Identité</legend>
+        <div class="grid2">
+          <div class="field"><label>Nom / Initiales</label><input type="text" data-k="identite.nom"></div>
+          <div class="field"><label>Âge</label><input type="number" min="0" data-k="identite.age"></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="identite.sexe" data-opt="sexe"><label>Sexe</label></div>
+          <div class="field choice" data-key="identite.situation" data-opt="situationFamiliale"><label>Situation familiale</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Origine</label><input type="text" data-k="identite.origine"></div>
+          <div class="field"><label>Profession</label><input type="text" data-k="identite.profession"></div>
+        </div>
+        <div class="field choice" data-key="identite.couverture" data-opt="couverture"><label>Couverture sociale</label></div>
+      </fieldset>
+
+      <!-- MOTIF -->
+      <fieldset class="card">
+        <legend>2. Motif de consultation</legend>
+        <div class="field"><textarea rows="2" data-k="motif" placeholder="Signes majeurs ayant motivé la consultation"></textarea></div>
+      </fieldset>
+
+      <!-- ANTECEDENTS -->
+      <fieldset class="card">
+        <legend>3. Antécédents</legend>
+        <h4>Médicaux personnels</h4>
+        <div class="grid3" id="atcdMedicauxGrid"></div>
+        <h4>Chirurgicaux</h4>
+        <div class="grid2">
+          <div class="field choice" data-key="atcd.chirurgie" data-opt="antecedentPresence"><label>Déjà opéré ?</label></div>
+          <div class="field"><label>Motif / date / lieu</label><input type="text" data-k="atcd.chirurgieDetail"></div>
+        </div>
+        <h4>Toxiques</h4>
+        <div class="grid2">
+          <div class="field">
+            <div class="field choice" data-key="atcd.tabac" data-opt="tabac"><label>Tabac</label></div>
+            <div class="subgrid">
+              <input type="number" min="0" placeholder="Cig/jour" data-k="atcd.cigJour">
+              <input type="number" min="0" placeholder="Années" data-k="atcd.anneesTabac">
+              <span class="calc-badge" id="paquetAnneeBadge">0 PA</span>
+            </div>
+          </div>
+          <div class="field choice" data-key="atcd.alcool" data-opt="alcool"><label>Alcool</label></div>
+        </div>
+        <h4>Allergiques</h4>
+        <div class="field"><input type="text" data-k="atcd.allergie" placeholder="Allergies connues"></div>
+        <h4>Gynéco-obstétricaux (si applicable)</h4>
+        <div class="grid2">
+          <div class="field"><label>Cycle menstruel (régularité / abondance)</label><input type="text" data-k="atcd.cycle"></div>
+          <div class="field"><label>Date des dernières règles</label><input type="date" data-k="atcd.ddr"></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="atcd.contraception" data-opt="contraception"><label>Contraception</label></div>
+          <div class="field choice" data-key="atcd.menopause" data-opt="menopause"><label>Statut ménopausique</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Fausses couches</label><input type="number" min="0" data-k="atcd.fc"></div>
+          <div class="field choice" data-key="atcd.accouchement" data-opt="accouchement"><label>Modalités d'accouchement</label></div>
+        </div>
+        <h4>Familiaux</h4>
+        <div class="grid2" id="atcdFamiliauxGrid"></div>
+        <div class="field"><label>Autres antécédents familiaux</label><input type="text" data-k="atcd.familleAutre"></div>
+      </fieldset>
+
+      <!-- HISTOIRE DE LA MALADIE -->
+      <fieldset class="card">
+        <legend>4. Histoire de la maladie</legend>
+        <div class="hdm-builder">
+          <p class="hdm-line">L'histoire de la maladie remonte à
+            <input type="text" data-k="hdm.debut" placeholder="délai (ex: 3 jours)">
+            , avec une installation
+            <input type="text" data-k="hdm.installation" placeholder="brutale/progressive">
+            marquée par
+            <input type="text" data-k="hdm.signe1" placeholder="1er signe">
+            et
+            <input type="text" data-k="hdm.signe2" placeholder="2e signe">
+            , accompagné(e) de
+            <input type="text" data-k="hdm.associe" placeholder="signes associés">
+            , sans
+            <input type="text" data-k="hdm.negatif" placeholder="signes négatifs">
+            .
+          </p>
+          <div class="grid3">
+            <div class="field choice" data-key="hdm.evolution" data-opt="evolution"><label>Évolution</label></div>
+            <div class="field choice" data-key="hdm.etatGeneral" data-opt="etatGeneral"><label>État général</label></div>
+            <div class="field choice" data-key="hdm.fievre" data-opt="contexte"><label>Contexte</label></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Traitements / transfusions reçus</label><input type="text" data-k="hdm.traitement"></div>
+            <div class="field"><label>Bilans déjà réalisés</label><input type="text" data-k="hdm.bilans"></div>
+          </div>
+          <div class="field"><label>Texte final (généré, modifiable)</label><textarea rows="4" data-k="hdm.texte" id="hdmTexte"></textarea></div>
+          <button type="button" class="btn" id="btnGenHdm">✍️ Générer le texte à partir des champs ci-dessus</button>
+        </div>
+      </fieldset>
+
+      <!-- EXAMEN GENERAL -->
+      <fieldset class="card">
+        <legend>5. Examen général</legend>
+        <div class="field choice" data-key="exGen.conscience" data-opt="conscience"><label>État de conscience</label></div>
+        <h4>Score de Glasgow</h4>
+        <div class="grid3">
+          <div class="field choice" data-key="exGen.glasgowY" data-opt="glasgowYeux"><label>Ouverture des yeux</label></div>
+          <div class="field choice" data-key="exGen.glasgowV" data-opt="glasgowVerbal"><label>Réponse verbale</label></div>
+          <div class="field choice" data-key="exGen.glasgowM" data-opt="glasgowMoteur"><label>Réponse motrice</label></div>
+        </div>
+        <div class="calc-line">Score de Glasgow total : <span id="glasgowTotal" class="calc-badge">- / 15</span></div>
+        <h4>Constantes</h4>
+        <div class="grid3">
+          <div class="field"><label>FR (/min)</label><input type="number" data-k="exGen.fr"></div>
+          <div class="field"><label>FC (/min)</label><input type="number" data-k="exGen.fc"></div>
+          <div class="field"><label>T° (°C)</label><input type="number" step="0.1" data-k="exGen.temp"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>PA (mmHg)</label><input type="text" placeholder="ex: 120/80" data-k="exGen.pa"></div>
+          <div class="field"><label>SaO2 (%)</label><input type="number" data-k="exGen.sao2"></div>
+          <div class="field"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Poids (kg)</label><input type="number" step="0.1" data-k="exGen.poids"></div>
+          <div class="field"><label>Taille (cm)</label><input type="number" step="0.1" data-k="exGen.taille"></div>
+          <div class="field"><label>IMC (calculé)</label><input type="text" id="imcResult" readonly class="calc-input"></div>
+        </div>
+      </fieldset>
+
+      <!-- EXAMENS PAR APPAREIL -->
+      <fieldset class="card">
+        <legend>6. Examen cutanéo-muqueux</legend>
+        <div class="grid2">
+          <div class="field choice" data-key="cutane.aspect" data-opt="peau"><label>Aspect général</label></div>
+          <div class="field"><label>Percussion / Auscultation</label><input type="text" data-k="cutane.autre"></div>
+        </div>
+        <div class="field"><label>Description libre</label><textarea rows="2" data-k="cutane.texte"></textarea></div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>7. Examen ganglionnaire</legend>
+        <div class="grid2">
+          <div class="field choice" data-key="gg.presence" data-opt="adenopathie"><label>Adénopathie(s)</label></div>
+          <div class="field choice" data-key="gg.consistance" data-opt="consistanceGg"><label>Consistance</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Localisation(s)</label><input type="text" data-k="gg.localisation"></div>
+          <div class="field"><label>Taille (cm) / Sensibilité</label><input type="text" data-k="gg.taille"></div>
+        </div>
+        <div class="field"><label>Splénomégalie / signes associés</label><input type="text" data-k="gg.autre"></div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>8. Examen abdominal</legend>
+        <div class="field"><label>Inspection (cicatrices, hernies, circulation collatérale...)</label><input type="text" data-k="abdo.inspection"></div>
+        <div class="grid2">
+          <div class="field"><label>Flèche hépatique (cm)</label><input type="number" data-k="abdo.flecheHepat"></div>
+          <div class="field choice" data-key="abdo.murphy" data-opt="ouiNon"><label>Signe de Murphy</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="abdo.defense" data-opt="ouiNon"><label>Défense / contracture</label></div>
+          <div class="field choice" data-key="abdo.mcburney" data-opt="ouiNon"><label>Douleur point de McBurney</label></div>
+        </div>
+        <div class="field"><label>Masse abdominale (localisation, consistance, mobilité...)</label><input type="text" data-k="abdo.masse"></div>
+        <div class="grid2">
+          <div class="field choice" data-key="abdo.percussion" data-opt="matiteTympanisme"><label>Percussion</label></div>
+          <div class="field choice" data-key="abdo.transit" data-opt="transit"><label>Auscultation (transit)</label></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>9. Examen neurologique</legend>
+        <div class="grid2">
+          <div class="field choice" data-key="neuro.marche" data-opt="ouiNon"><label>Marche possible</label></div>
+          <div class="field choice" data-key="neuro.romberg" data-opt="ouiNonInconnu"><label>Romberg positif</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="neuro.forceD" data-opt="forceMusculaire"><label>Force musculaire côté droit</label></div>
+          <div class="field choice" data-key="neuro.forceG" data-opt="forceMusculaire"><label>Force musculaire côté gauche</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="neuro.rot" data-opt="reflexes"><label>Réflexes ostéo-tendineux</label></div>
+          <div class="field choice" data-key="neuro.babinski" data-opt="babinski"><label>Signe de Babinski</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="neuro.coordination" data-opt="ouiNon"><label>Coordination normale (doigt-nez / talon-genou)</label></div>
+          <div class="field"><label>Sensibilité (superficielle/profonde/thermo-algique)</label><input type="text" data-k="neuro.sensibilite"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>10. Examen cardiovasculaire</legend>
+        <div class="grid2">
+          <div class="field choice" data-key="cardio.ausc" data-opt="auscultationCardiaque"><label>Auscultation cardiaque</label></div>
+          <div class="field choice" data-key="cardio.oedeme" data-opt="oedemeMi"><label>Œdèmes des membres inférieurs</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="cardio.turgescence" data-opt="ouiNon"><label>Turgescence jugulaire</label></div>
+          <div class="field choice" data-key="cardio.pouls" data-opt="ouiNon"><label>Pouls périphériques tous perçus et symétriques</label></div>
+        </div>
+        <div class="field"><label>Précisions (souffle, siège, irradiation, pouls absent...)</label><textarea rows="2" data-k="cardio.texte"></textarea></div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>11. Examen pleuro-pulmonaire</legend>
+        <div class="grid2">
+          <div class="field choice" data-key="pulmo.ausc" data-opt="auscultationPulmonaire"><label>Auscultation</label></div>
+          <div class="field choice" data-key="pulmo.percussion" data-opt="matiteTympanisme"><label>Percussion</label></div>
+        </div>
+        <div class="grid2">
+          <div class="field choice" data-key="pulmo.tirage" data-opt="ouiNon"><label>Signes de lutte / tirage</label></div>
+          <div class="field choice" data-key="pulmo.hippocratisme" data-opt="ouiNon"><label>Hippocratisme digital</label></div>
+        </div>
+        <div class="field"><label>Précisions (zone atteinte, vibrations vocales...)</label><textarea rows="2" data-k="pulmo.texte"></textarea></div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>12. Examen ostéo-articulaire</legend>
+        <div class="field"><textarea rows="3" data-k="osteo.texte" placeholder="Déformations, mobilité, épanchement, douleur..."></textarea></div>
+      </fieldset>
+
+      <!-- CONCLUSION -->
+      <fieldset class="card conclusion-card">
+        <legend>13. Conclusion clinique</legend>
+        <p class="hint">Générée automatiquement à partir des sections précédentes — vous pouvez la modifier librement avant d'enregistrer.</p>
+        <textarea rows="8" data-k="conclusion" id="conclusionTexte"></textarea>
+      </fieldset>
+
+    </form>
+
+    <div class="floating-actions">
+      <button class="btn" id="btnPrintPdf">⬇ PDF (Imprimer)</button>
+      <button class="btn" id="btnExportWord">⬇ Word</button>
+      <button class="btn btn-primary" id="btnSave2">💾 Enregistrer</button>
+    </div>
+  </section>
+
+  <!-- ================= SEMIOLOGIE ================= -->
+  <section id="tab-semio" class="tab-panel">
+    <div class="panel-head"><h2>Guide de Sémiologie</h2></div>
+    <div class="semio-menu" id="semioMenu"></div>
+    <div id="semioContent"></div>
+  </section>
+
+  <!-- ================= ASSISTANT IA ================= -->
+  <section id="tab-ia" class="tab-panel">
+    <div class="panel-head"><h2>Assistant d'apprentissage clinique</h2></div>
+    <div class="card">
+      <p class="hint">Ce module vous entraîne par le raisonnement clinique (méthode socratique), <b>sans connexion internet</b>, sur la base de la sémiologie. Vous pouvez aussi brancher une clé API Claude pour un accompagnement plus poussé (optionnel, nécessite internet).</p>
+      <div class="grid2">
+        <div class="field choice" data-key="ia.appareil" data-opt="__semioTitres"><label>Choisir un appareil / thème</label></div>
+        <div class="field"><label>Clé API Claude (optionnelle)</label><input type="password" id="apiKeyInput" placeholder="sk-ant-..."></div>
+      </div>
+      <button class="btn btn-primary" id="btnStartCase">🎯 Démarrer un cas clinique guidé</button>
+    </div>
+    <div id="iaChat" class="ia-chat"></div>
+    <div class="ia-input-row" id="iaInputRow" style="display:none;">
+      <input type="text" id="iaUserInput" placeholder="Votre réponse / raisonnement...">
+      <button class="btn btn-primary" id="btnIaSend">Envoyer</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+
+// ===== js/data.js =====
+// ============================================================
+// LIGHTSMED - data.js
+// Toutes les listes d'options (choix + "Autre") utilisées dans
+// le formulaire d'observation. Modifier ce fichier suffit pour
+// changer les choix proposés partout dans l'application.
+// ============================================================
+
+const OPTIONS = {
+  sexe: ["Homme", "Femme"],
+  situationFamiliale: ["Célibataire", "Marié(e)", "Divorcé(e)", "Veuf(ve)"],
+  couverture: ["RAMED", "CNSS", "CNOPS", "Aucune", "Autre"],
+  ouiNon: ["Oui", "Non"],
+  ouiNonInconnu: ["Oui", "Non", "Inconnu"],
+  intensite: ["Absent(e)", "Léger(ère)", "Modéré(e)", "Sévère"],
+  evolution: ["Amélioration", "Stagnation", "Aggravation", "Évolution par poussées"],
+  contexte: ["Apyrétique", "Fébrile", "Anémique", "Hémorragique", "Tumoral", "Infectieux"],
+  etatGeneral: ["Conservé", "Altéré"],
+  conscience: ["Conscient(e) et orienté(e)", "Confus(e)", "Somnolent(e)", "Comateux(se)"],
+  glasgowYeux: [
+    { label: "Spontanée (4)", value: 4 },
+    { label: "À la demande (3)", value: 3 },
+    { label: "À la douleur (2)", value: 2 },
+    { label: "Aucune (1)", value: 1 }
+  ],
+  glasgowVerbal: [
+    { label: "Orientée (5)", value: 5 },
+    { label: "Confuse (4)", value: 4 },
+    { label: "Inappropriée (3)", value: 3 },
+    { label: "Incompréhensible (2)", value: 2 },
+    { label: "Aucune (1)", value: 1 }
+  ],
+  glasgowMoteur: [
+    { label: "Obéit à l'ordre verbal (6)", value: 6 },
+    { label: "Orientée à la douleur (5)", value: 5 },
+    { label: "Évitement non adapté (4)", value: 4 },
+    { label: "Flexion à la douleur (3)", value: 3 },
+    { label: "Extension à la douleur (2)", value: 2 },
+    { label: "Aucune (1)", value: 1 }
+  ],
+  forceMusculaire: ["0 - Aucune contraction", "1 - Contraction sans mouvement", "2 - Mouvement sans pesanteur", "3 - Contre pesanteur", "4 - Contre résistance", "5 - Normale"],
+  reflexes: ["Normaux et symétriques", "Abolis", "Vifs", "Asymétriques", "Autre"],
+  babinski: ["Absent (normal)", "Présent (pathologique)", "Non fait"],
+  matiteTympanisme: ["Sonorité normale", "Matité", "Tympanisme", "Hyper-tympanisme"],
+  auscultationCardiaque: ["B1-B2 normaux, pas de souffle", "Souffle systolique", "Souffle diastolique", "Assourdissement des bruits", "Autre"],
+  auscultationPulmonaire: ["Murmure vésiculaire normal, symétrique", "Râles ronflants (ronchi)", "Sibilants", "Crépitants", "Sous-crépitants", "Abolition du murmure vésiculaire", "Frottement pleural", "Autre"],
+  transit: ["BHA présents, normaux", "BHA augmentés", "Silence auscultatoire (occlusion)", "Souffle vasculaire"],
+  peau: ["Normale", "Pâle", "Cyanosée", "Ictérique", "Mélanodermique", "Érythémateuse", "Purpurique", "Marbrée"],
+  adenopathie: ["Absente", "Présente"],
+  consistanceGg: ["Molle", "Ferme", "Dure", "Fluctuante"],
+  oedemeMi: ["Absent", "Présent, prend le godet", "Présent, ne prend pas le godet"],
+  antecedentPresence: ["Non", "Oui"],
+  tabac: ["Non fumeur", "Fumeur actif", "Ex-fumeur", "Fumeur passif"],
+  alcool: ["Non", "Occasionnel", "Chronique"],
+  contraception: ["Aucune", "Pilule œstroprogestative", "Pilule microprogestative", "DIU", "Implant", "Préservatif", "Autre"],
+  menopause: ["Non ménopausée", "Pré-ménopause", "Ménopausée"],
+  accouchement: ["Voie basse", "Césarienne", "Instrumental (forceps/ventouse)"]
+};
+
+// Listes utilisées pour "l'histoire de la maladie" pré-rédigée à trous
+const HDM_TEMPLATE_HINTS = {
+  debut: "ex: 3 jours, 2 semaines, 6 mois...",
+  installation: "ex: brutale, progressive, insidieuse...",
+  signe1: "ex: une douleur abdominale",
+  signe2: "ex: des vomissements",
+  signeAssocie: "ex: une fièvre chiffrée à 39°C",
+  signeNegatif: "ex: sans notion de traumatisme, sans trouble du transit"
+};
+
+// ============================================================
+// FICHES DE SÉMIOLOGIE (contenu original, condensé, pédagogique)
+// Organisées par appareil, pour révision rapide.
+// ============================================================
+const SEMIOLOGY = [
+  {
+    id: "cardio",
+    titre: "Sémiologie Cardiovasculaire",
+    icone: "❤️",
+    sections: [
+      {
+        h: "Interrogatoire",
+        p: "Rechercher : douleur thoracique (siège, type, irradiation, facteurs déclenchants/calmants), dyspnée (classification NYHA I à IV), palpitations, syncope/lipothymie, œdèmes des membres inférieurs, claudication intermittente."
+      },
+      {
+        h: "Inspection",
+        p: "Coloration (cyanose centrale ou périphérique), turgescence jugulaire spontanée, déformations thoraciques, cicatrices de sternotomie, varices des membres inférieurs."
+      },
+      {
+        h: "Palpation",
+        p: "Choc de pointe (normalement au 5e espace intercostal gauche, ligne médio-claviculaire). Signe de Harzer : perception des battements du ventricule droit au creux épigastrique/costo-xiphoïdien, en faveur d'une hypertrophie ventriculaire droite. Recherche systématique et comparative de tous les pouls périphériques : carotidien, huméral, radial, ulnaire, fémoral, poplité, tibial postérieur, pédieux. Recherche d'un reflux hépato-jugulaire et d'œdèmes des membres inférieurs (signe du godet)."
+      },
+      {
+        h: "Auscultation - les 4 foyers",
+        p: "Foyer aortique : 2e espace intercostal droit. Foyer pulmonaire : 2e espace intercostal gauche. Foyer tricuspide : appendice xiphoïde. Foyer mitral : 5e espace intercostal gauche, ligne médio-claviculaire (pointe du cœur). On recherche B1 (fermeture mitro-tricuspide, début systole) et B2 (fermeture aortique/pulmonaire, début diastole), leur dédoublement, et tout souffle (systolique, diastolique, continu), son siège, son intensité (cotée de 1 à 6/6) et son irradiation.",
+        svg: "coeur"
+      },
+      {
+        h: "Points clés à retenir",
+        p: "Un souffle systolique éjectionnel au foyer aortique irradiant aux carotides évoque un rétrécissement aortique. Un souffle holosystolique au foyer mitral irradiant à l'aisselle évoque une insuffisance mitrale. Une turgescence jugulaire + reflux hépato-jugulaire + œdèmes évoquent une insuffisance cardiaque droite."
+      }
+    ]
+  },
+  {
+    id: "pulmo",
+    titre: "Sémiologie Pleuro-Pulmonaire",
+    icone: "🫁",
+    sections: [
+      {
+        h: "Interrogatoire",
+        p: "Toux (sèche ou productive, horaire), expectoration (aspect, abondance), dyspnée (stade, mode d'installation), douleur thoracique (type pleurale = augmentée à l'inspiration/toux), hémoptysie, tabagisme (calcul des paquets-années)."
+      },
+      {
+        h: "Inspection",
+        p: "Fréquence et amplitude respiratoire, signes de lutte (tirage intercostal, battement des ailes du nez, mise en jeu des muscles accessoires), cyanose, hippocratisme digital, déformations thoraciques (thorax en tonneau, cyphoscoliose)."
+      },
+      {
+        h: "Palpation",
+        p: "Vibrations vocales (patient dit '33') : augmentées en cas de condensation pulmonaire (pneumonie), diminuées ou abolies en cas d'épanchement pleural liquidien ou d'atélectasie complète. Ampliation thoracique symétrique ou non."
+      },
+      {
+        h: "Percussion",
+        p: "Sonorité normale. Matité : évoque un épanchement pleural liquidien ou une condensation. Hyper-tympanisme (ou tympanisme) : évoque un pneumothorax."
+      },
+      {
+        h: "Auscultation - les 8 zones",
+        p: "Comparer systématiquement droite/gauche sur les zones apicales, médio-dorsales, dorso-basales et axillaires. Murmure vésiculaire normal, ou : ronchis (obstruction bronchique, sécrétions), sibilants (bronchoconstriction, asthme), crépitants (atteinte alvéolaire, œdème ou pneumonie), sous-crépitants, frottement pleural (grinçant, non modifié par la toux).",
+        svg: "poumon"
+      },
+      {
+        h: "Syndromes à connaître",
+        p: "Syndrome de condensation : matité + souffle tubaire + augmentation des vibrations vocales + râles crépitants. Syndrome d'épanchement liquidien : matité déclive + abolition du murmure vésiculaire + diminution des vibrations vocales. Syndrome de pneumothorax : tympanisme + abolition du murmure vésiculaire + diminution des vibrations vocales."
+      }
+    ]
+  },
+  {
+    id: "abdo",
+    titre: "Sémiologie Abdominale",
+    icone: "🫃",
+    sections: [
+      {
+        h: "Interrogatoire",
+        p: "Douleur (siège, type, irradiation, facteurs), troubles du transit (constipation/diarrhée), nausées/vomissements, hématémèse/méléna/rectorragie, ictère, anorexie, amaigrissement."
+      },
+      {
+        h: "Inspection",
+        p: "Cicatrices, hernies, éventrations, circulation veineuse collatérale (hypertension portale), angiomes stellaires, distension abdominale, ecchymoses péri-ombilicales (signe de Cullen) ou des flancs (signe de Grey-Turner)."
+      },
+      {
+        h: "Palpation par quadrants",
+        p: "Toujours commencer loin de la zone douloureuse. Rechercher : une défense (contraction volontaire à la palpation) ou une contracture (ventre de bois, involontaire = urgence chirurgicale), une masse abdominale (siège, taille, consistance, mobilité, sensibilité), une hépatomégalie (mesure de la flèche hépatique, normale 10-12 cm), une splénomégalie, le signe de Murphy (douleur à l'inspiration profonde lors de la palpation de l'hypochondre droit = cholécystite), le point de McBurney (appendicite)."
+      },
+      {
+        h: "Percussion",
+        p: "Recherche d'une matité déclive mobile aux changements de position = ascite. Recherche des limites de la matité hépatique et splénique."
+      },
+      {
+        h: "Auscultation",
+        p: "Bruits hydro-aériques (BHA) normaux = péristaltisme normal. Silence auscultatoire complet = évoque une occlusion intestinale ou un iléus. Souffle vasculaire = évoque une sténose artérielle (rénale, aorte)."
+      }
+    ]
+  },
+  {
+    id: "neuro",
+    titre: "Sémiologie Neurologique",
+    icone: "🧠",
+    sections: [
+      {
+        h: "État de conscience - Score de Glasgow (/15)",
+        p: "Ouverture des yeux (4 points max) + réponse verbale (5 points max) + réponse motrice (6 points max). Un score ≤ 8 définit un coma nécessitant une protection des voies aériennes."
+      },
+      {
+        h: "Marche et équilibre",
+        p: "Observer si la marche est possible, la vitesse, l'amplitude du pas, la régularité. L'épreuve de Romberg (debout pieds joints, bras tendus, yeux fermés) recherche une ataxie proprioceptive (ébauche de chute) ou vestibulaire."
+      },
+      {
+        h: "Force musculaire",
+        p: "Cotée de 0 (absence de contraction) à 5 (force normale), toujours de façon comparative droite/gauche. Les épreuves de Barré (membres supérieurs tendus, yeux fermés) et de Mingazzini (membres inférieurs fléchis à 90°) recherchent un déficit moteur discret par chute progressive d'un membre."
+      },
+      {
+        h: "Réflexes et coordination",
+        p: "Réflexes ostéo-tendineux : normaux, vifs (atteinte pyramidale) ou abolis (atteinte périphérique). Signe de Babinski (extension lente du gros orteil à la stimulation plantaire) = pathologique chez l'adulte, signe une atteinte pyramidale. L'épreuve doigt-nez et talon-genou explore la coordination cérébelleuse."
+      },
+      {
+        h: "Sensibilité",
+        p: "Trois modalités à tester séparément : la sensibilité profonde/proprioceptive (sens de position des articulations), le tact superficiel, et la sensibilité thermo-algique (chaud/froid, piqûre)."
+      }
+    ]
+  },
+  {
+    id: "gg",
+    titre: "Sémiologie Ganglionnaire",
+    icone: "🔵",
+    sections: [
+      {
+        h: "Aires à examiner systématiquement",
+        p: "Cervicales (sous-mentonnière, sous-maxillaire, parotidienne, prétragienne, rétro-auriculaire, occipitale, jugulo-carotidienne, sus-claviculaire, spinale), axillaires (5 groupes), épitrochléennes, inguinales et rétro-crurales. Ne pas oublier la palpation de la rate.",
+        svg: "ganglions"
+      },
+      {
+        h: "Caractériser toute adénopathie",
+        p: "Localisation précise, nombre, taille (mesurée en cm), consistance (molle, ferme, dure, fluctuante), sensibilité (douloureuse ou non), mobilité par rapport aux plans superficiel et profond, caractère inflammatoire (rougeur, chaleur) en regard."
+      },
+      {
+        h: "Orientation diagnostique",
+        p: "Une adénopathie molle, douloureuse et inflammatoire oriente vers une cause infectieuse. Une adénopathie dure, indolore, fixée oriente vers une cause néoplasique et impose un bilan complémentaire (biopsie)."
+      }
+    ]
+  },
+  {
+    id: "cutane",
+    titre: "Sémiologie Cutanéo-muqueuse",
+    icone: "🩹",
+    sections: [
+      {
+        h: "Inspection",
+        p: "Pâleur (anémie), cyanose (centrale ou périphérique), ictère (à rechercher préférentiellement au niveau des conjonctives et du frein de la langue), mélanodermie, érythème, marbrures (signe de choc), purpura (ne s'efface pas à la vitropression, contrairement à un érythème)."
+      },
+      {
+        h: "Types de purpura",
+        p: "Pétéchial (petits points), ecchymotique (plaques), ou nécrotique/vasculaire (gravité). Un purpura fébrile chez un patient avec syndrome méningé est une urgence absolue (purpura fulminans)."
+      },
+      {
+        h: "Cavité buccale",
+        p: "Haleine (fœtide, cétonique, urémique...), état dentaire, langue (lisse = carence en fer/B12, saburrale), gingivorragies (trouble de l'hémostase)."
+      }
+    ]
+  },
+  {
+    id: "osteo",
+    titre: "Sémiologie Ostéo-articulaire",
+    icone: "🦴",
+    sections: [
+      {
+        h: "Interrogatoire",
+        p: "Douleur (mécanique = calmée par le repos, ou inflammatoire = réveil nocturne, dérouillage matinal > 30 min), gonflement articulaire, raideur, limitation fonctionnelle, notion de traumatisme."
+      },
+      {
+        h: "Inspection et palpation",
+        p: "Déformation, tuméfaction, chaleur locale, épanchement articulaire (choc rotulien au genou), amyotrophie de voisinage."
+      },
+      {
+        h: "Mobilité",
+        p: "Amplitudes articulaires actives et passives comparées au côté opposé, recherche de laxité, testing des ligaments et tendons selon l'articulation examinée."
+      }
+    ]
+  }
+];
+
+
+// ===== js/storage.js =====
+// ============================================================
+// LIGHTSMED - storage.js
+// Toute la persistance se fait en local (localStorage), donc
+// l'application fonctionne 100% hors-ligne, sans serveur,
+// et les données restent uniquement sur l'appareil de l'utilisateur.
+// ============================================================
+
+const STORAGE_KEY = "lightsmed_observations_v1";
+
+function getAllObservations() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error("Erreur lecture stockage", e);
+    return [];
+  }
+}
+
+function saveAllObservations(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function saveObservation(obs) {
+  const list = getAllObservations();
+  if (obs.id) {
+    const idx = list.findIndex(o => o.id === obs.id);
+    if (idx >= 0) {
+      list[idx] = obs;
+    } else {
+      list.push(obs);
+    }
+  } else {
+    obs.id = "obs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    obs.createdAt = new Date().toISOString();
+    list.push(obs);
+  }
+  obs.updatedAt = new Date().toISOString();
+  saveAllObservations(list);
+  return obs;
+}
+
+function deleteObservation(id) {
+  const list = getAllObservations().filter(o => o.id !== id);
+  saveAllObservations(list);
+}
+
+function getObservation(id) {
+  return getAllObservations().find(o => o.id === id) || null;
+}
+
+
+// ===== js/calc.js =====
+// ============================================================
+// LIGHTSMED - calc.js
+// Calculs automatiques : IMC, paquets-années, score de Glasgow.
+// ============================================================
+
+function calcIMC(poidsKg, tailleCm) {
+  const p = parseFloat(poidsKg);
+  const t = parseFloat(tailleCm);
+  if (!p || !t) return null;
+  const tM = t / 100;
+  const imc = p / (tM * tM);
+  return Math.round(imc * 10) / 10;
+}
+
+function imcInterpretation(imc) {
+  if (imc === null) return "";
+  if (imc < 16.5) return "dénutrition sévère";
+  if (imc < 18.5) return "maigreur";
+  if (imc < 25) return "poids normal";
+  if (imc < 30) return "surpoids";
+  if (imc < 35) return "obésité modérée";
+  if (imc < 40) return "obésité sévère";
+  return "obésité morbide";
+}
+
+function calcPaquetsAnnees(cigJour, annees) {
+  const c = parseFloat(cigJour);
+  const a = parseFloat(annees);
+  if (!c || !a) return 0;
+  return Math.round(((c / 20) * a) * 10) / 10;
+}
+
+function calcGlasgow(y, v, m) {
+  const yy = parseInt(y) || 0;
+  const vv = parseInt(v) || 0;
+  const mm = parseInt(m) || 0;
+  const total = yy + vv + mm;
+  return { total, complete: !!(y && v && m) };
+}
+
+function refreshCalculatedFields(data) {
+  // IMC
+  const imc = calcIMC(data.exGen && data.exGen.poids, data.exGen && data.exGen.taille);
+  const imcField = document.getElementById("imcResult");
+  if (imcField) {
+    imcField.value = imc !== null ? `${imc} kg/m² (${imcInterpretation(imc)})` : "";
+  }
+
+  // Paquets-années
+  const pa = calcPaquetsAnnees(data.atcd && data.atcd.cigJour, data.atcd && data.atcd.anneesTabac);
+  const paBadge = document.getElementById("paquetAnneeBadge");
+  if (paBadge) paBadge.textContent = pa + " PA";
+
+  // Glasgow
+  const g = calcGlasgow(
+    data.exGen && data.exGen.glasgowY,
+    data.exGen && data.exGen.glasgowV,
+    data.exGen && data.exGen.glasgowM
+  );
+  const gBadge = document.getElementById("glasgowTotal");
+  if (gBadge) gBadge.textContent = (g.complete ? g.total : (g.total || "-")) + " / 15";
+
+  return { imc, pa, glasgow: g };
+}
+
+
+// ===== js/form.js =====
+// ============================================================
+// LIGHTSMED - form.js
+// Construction dynamique des champs "choix + Autre", liaison
+// bidirectionnelle avec l'objet de données `currentObs`,
+// génération du texte de l'histoire de la maladie et de la
+// conclusion clinique automatique.
+// ============================================================
+
+let currentObs = null; // observation en cours d'édition
+
+const ATCD_MEDICAUX = [
+  ["diabete", "Diabète"], ["hta", "HTA"], ["contageTb", "Contage tuberculeux"],
+  ["medicamenteux", "Prise médicamenteuse habituelle"], ["animaux", "Contact avec animaux"],
+  ["cholesterol", "Dyslipidémie"], ["asthme", "Asthme"],
+  ["cardiopathie", "Cardiopathie / néphropathie / hépatopathie"], ["obesite", "Obésité"],
+  ["sedentarite", "Sédentarité"], ["hospitalisation", "Hospitalisation antérieure (motif/date/lieu)"]
+];
+const ATCD_FAMILIAUX = [
+  ["hta", "HTA"], ["diabete", "Diabète"], ["cancer", "Cancer"], ["similaire", "Cas similaire dans la famille"]
+];
+
+function emptyObservation() {
+  return {
+    id: null,
+    identite: {}, motif: "", atcd: {}, hdm: {}, exGen: {},
+    cutane: {}, gg: {}, abdo: {}, neuro: {}, cardio: {}, pulmo: {}, osteo: {},
+    conclusion: ""
+  };
+}
+
+function getPath(obj, path) {
+  return path.split(".").reduce((o, k) => (o ? o[k] : undefined), obj);
+}
+function setPath(obj, path, value) {
+  const parts = path.split(".");
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (!cur[parts[i]]) cur[parts[i]] = {};
+    cur = cur[parts[i]];
+  }
+  cur[parts[parts.length - 1]] = value;
+}
+
+// Construit dynamiquement les blocs "select + Autre"
+function buildChoiceFields(root) {
+  root.querySelectorAll(".field.choice").forEach(field => {
+    if (field.dataset.built) return;
+    const key = field.dataset.key;
+    let optKey = field.dataset.opt;
+    let options = OPTIONS[optKey];
+    if (optKey === "__semioTitres") {
+      options = SEMIOLOGY.map(s => s.titre);
+    }
+    if (!options) return;
+
+    const select = document.createElement("select");
+    select.dataset.k = key;
+    const objectOptions = typeof options[0] === "object";
+
+    const blank = document.createElement("option");
+    blank.value = ""; blank.textContent = "-- Sélectionner --";
+    select.appendChild(blank);
+
+    options.forEach(opt => {
+      const o = document.createElement("option");
+      if (objectOptions) { o.value = opt.value; o.textContent = opt.label; }
+      else { o.value = opt; o.textContent = opt; }
+      select.appendChild(o);
+    });
+    if (!objectOptions && optKey !== "__semioTitres") {
+      const autreOpt = document.createElement("option");
+      autreOpt.value = "__autre__"; autreOpt.textContent = "Autre (préciser)";
+      select.appendChild(autreOpt);
+    }
+
+    const autreInput = document.createElement("input");
+    autreInput.type = "text";
+    autreInput.className = "autre-input";
+    autreInput.placeholder = "Précisez...";
+    autreInput.dataset.kAutre = key;
+
+    select.addEventListener("change", () => {
+      autreInput.classList.toggle("show", select.value === "__autre__");
+      onFieldChange();
+    });
+    autreInput.addEventListener("input", onFieldChange);
+
+    field.appendChild(select);
+    field.appendChild(autreInput);
+    field.dataset.built = "1";
+  });
+}
+
+function buildAtcdGrids() {
+  const medGrid = document.getElementById("atcdMedicauxGrid");
+  if (medGrid && !medGrid.dataset.built) {
+    ATCD_MEDICAUX.forEach(([key, label]) => {
+      const div = document.createElement("div");
+      div.className = "field choice";
+      div.dataset.key = "atcd.med_" + key;
+      div.dataset.opt = "antecedentPresence";
+      div.innerHTML = `<label>${label}</label>`;
+      medGrid.appendChild(div);
+    });
+    medGrid.dataset.built = "1";
+  }
+  const famGrid = document.getElementById("atcdFamiliauxGrid");
+  if (famGrid && !famGrid.dataset.built) {
+    ATCD_FAMILIAUX.forEach(([key, label]) => {
+      const div = document.createElement("div");
+      div.className = "field choice";
+      div.dataset.key = "atcd.fam_" + key;
+      div.dataset.opt = "antecedentPresence";
+      div.innerHTML = `<label>${label}</label>`;
+      famGrid.appendChild(div);
+    });
+    famGrid.dataset.built = "1";
+  }
+}
+
+function initFormFields() {
+  buildAtcdGrids();
+  buildChoiceFields(document.getElementById("obsForm"));
+  buildChoiceFields(document.getElementById("tab-ia"));
+
+  // champs texte / number / date / textarea simples
+  document.querySelectorAll("#obsForm [data-k]").forEach(el => {
+    if (el.tagName === "SELECT") return; // déjà géré
+    el.addEventListener("input", onFieldChange);
+  });
+}
+
+function onFieldChange() {
+  if (!currentObs) return;
+  document.querySelectorAll("#obsForm [data-k]").forEach(el => {
+    setPath(currentObs, el.dataset.k, el.value);
+  });
+  document.querySelectorAll("#obsForm [data-k-autre]").forEach(el => {
+    const key = el.dataset.kAutre;
+    const select = document.querySelector(`#obsForm select[data-k="${key}"]`);
+    if (select && select.value === "__autre__") {
+      setPath(currentObs, key, el.value ? ("Autre: " + el.value) : "");
+    }
+  });
+  refreshCalculatedFields(currentObs);
+}
+
+function fillFormFromObs(obs) {
+  document.querySelectorAll("#obsForm [data-k]").forEach(el => {
+    const val = getPath(obs, el.dataset.k);
+    if (val === undefined || val === null) { el.value = ""; return; }
+    if (el.tagName === "SELECT") {
+      const options = Array.from(el.options).map(o => o.value);
+      if (typeof val === "string" && val.startsWith("Autre: ")) {
+        el.value = "__autre__";
+      } else if (options.includes(String(val))) {
+        el.value = val;
+      } else {
+        el.value = "";
+      }
+    } else {
+      el.value = val;
+    }
+  });
+  // afficher les champs "autre" déjà remplis
+  document.querySelectorAll("#obsForm [data-k-autre]").forEach(el => {
+    const key = el.dataset.kAutre;
+    const raw = getPath(obs, key);
+    if (typeof raw === "string" && raw.startsWith("Autre: ")) {
+      el.value = raw.replace("Autre: ", "");
+      el.classList.add("show");
+    } else {
+      el.value = "";
+      el.classList.remove("show");
+    }
+  });
+  refreshCalculatedFields(obs);
+}
+
+function openNewObservationForm() {
+  currentObs = emptyObservation();
+  document.getElementById("formTitle").textContent = "Nouvelle observation";
+  document.getElementById("obsForm").reset();
+  fillFormFromObs(currentObs);
+  switchTab("tab-form");
+}
+
+function openObservationForm(id) {
+  const obs = getObservation(id);
+  if (!obs) return;
+  currentObs = JSON.parse(JSON.stringify(obs));
+  document.getElementById("formTitle").textContent = "Modifier l'observation";
+  fillFormFromObs(currentObs);
+  switchTab("tab-form");
+}
+
+// ---------- Génération automatique du texte HDM ----------
+function generateHdmText() {
+  if (!currentObs) return;
+  const h = currentObs.hdm || {};
+  const txt =
+    `L'histoire de la maladie remonte à ${h.debut || "…"}, par une installation ${h.installation || "…"}, ` +
+    `marquée par ${h.signe1 || "…"}${h.signe2 ? " et " + h.signe2 : ""}, ` +
+    `accompagné(e) de ${h.associe || "…"}, sans ${h.negatif || "signes négatifs notables"}. ` +
+    `L'évolution est marquée par ${(h.evolution || "…").toLowerCase()}, dans un contexte ${(h.etatGeneral || "…").toLowerCase()} de l'état général` +
+    `${h.fievre ? " et " + h.fievre.toLowerCase() : ""}.` +
+    (h.traitement ? ` Le patient a reçu ${h.traitement}.` : "") +
+    (h.bilans ? ` Bilans déjà réalisés : ${h.bilans}.` : "");
+  document.getElementById("hdmTexte").value = txt;
+  setPath(currentObs, "hdm.texte", txt);
+}
+
+// ---------- Génération automatique de la conclusion ----------
+function generateConclusion() {
+  if (!currentObs) return;
+  const o = currentObs;
+  const id = o.identite || {};
+  const atcdPositifs = [];
+  ATCD_MEDICAUX.forEach(([key, label]) => {
+    if (o.atcd && o.atcd["med_" + key] === "Oui") atcdPositifs.push(label.toLowerCase());
+  });
+  if (o.atcd && o.atcd.chirurgie === "Oui") atcdPositifs.push("antécédent chirurgical");
+  if (o.atcd && o.atcd.tabac && o.atcd.tabac !== "Non fumeur") atcdPositifs.push(o.atcd.tabac.toLowerCase());
+
+  const calc = refreshCalculatedFields(o);
+
+  const examenPositifs = [];
+  if (o.cardio && o.cardio.ausc && o.cardio.ausc !== "B1-B2 normaux, pas de souffle") examenPositifs.push("anomalie à l'auscultation cardiaque (" + o.cardio.ausc + ")");
+  if (o.pulmo && o.pulmo.ausc && !o.pulmo.ausc.startsWith("Murmure vésiculaire normal")) examenPositifs.push("anomalie à l'auscultation pulmonaire (" + o.pulmo.ausc + ")");
+  if (o.abdo && o.abdo.defense === "Oui") examenPositifs.push("défense abdominale");
+  if (o.abdo && o.abdo.murphy === "Oui") examenPositifs.push("signe de Murphy positif");
+  if (o.abdo && o.abdo.mcburney === "Oui") examenPositifs.push("douleur au point de McBurney");
+  if (o.gg && o.gg.presence === "Présente") examenPositifs.push("adénopathie(s) " + (o.gg.localisation || ""));
+  if (o.neuro && o.neuro.babinski === "Présent (pathologique)") examenPositifs.push("signe de Babinski présent");
+  if (calc.imc !== null && (calc.imc < 18.5 || calc.imc >= 25)) examenPositifs.push("IMC anormal (" + calc.imc + " kg/m², " + imcInterpretation(calc.imc) + ")");
+  if (calc.glasgow && calc.glasgow.complete && calc.glasgow.total < 15) examenPositifs.push("Glasgow à " + calc.glasgow.total + "/15");
+
+  let txt = `Il s'agit de ${id.sexe === "Femme" ? "Mme" : "Mr"} ${id.nom || "…"}, âgé(e) de ${id.age || "…"} ans`;
+  if (atcdPositifs.length) txt += `, aux antécédents de ${atcdPositifs.join(", ")}`;
+  txt += `, qui présente depuis ${(o.hdm && o.hdm.debut) || "…"} `;
+  txt += `${(o.hdm && o.hdm.signe1) || "…"}${(o.hdm && o.hdm.signe2) ? " et " + o.hdm.signe2 : ""}`;
+  txt += `, motivant la consultation pour ${o.motif || "…"}.\n\n`;
+  txt += `L'examen clinique retrouve : ${examenPositifs.length ? examenPositifs.join(" ; ") : "un examen clinique globalement sans anomalie notable en dehors des éléments décrits ci-dessus"}.\n\n`;
+  txt += `Sur le plan général : conscience ${(o.exGen && o.exGen.conscience) || "…"}, constantes ${(o.exGen && o.exGen.fr) || "?"}/min (FR), ${(o.exGen && o.exGen.fc) || "?"}/min (FC), ${(o.exGen && o.exGen.temp) || "?"}°C, PA ${(o.exGen && o.exGen.pa) || "?"}.\n\n`;
+  txt += `Au total, ce tableau évoque un syndrome à préciser sur la base des données ci-dessus. Des examens complémentaires orientés sont à discuter en fonction de l'orientation diagnostique retenue.`;
+
+  document.getElementById("conclusionTexte").value = txt;
+  setPath(o, "conclusion", txt);
+}
+
+function collectFormIntoObs() {
+  onFieldChange();
+  return currentObs;
+}
+
+
+// ===== js/export.js =====
+// ============================================================
+// LIGHTSMED - export.js
+// Export 100% hors-ligne, sans librairie externe :
+//  - PDF : génère une vue imprimable propre puis appelle
+//          window.print() -> "Enregistrer en PDF" (natif au
+//          navigateur / téléphone, aucune connexion requise).
+//  - Word : génère un Blob HTML avec l'en-tête MIME Word,
+//           ouvrable directement dans Microsoft Word.
+// ============================================================
+
+function line(label, value) {
+  if (value === undefined || value === null || value === "") return "";
+  return `<p><b>${label} :</b> ${value}</p>`;
+}
+
+function buildReportHTML(obs) {
+  const id = obs.identite || {};
+  const a = obs.atcd || {};
+  const h = obs.hdm || {};
+  const e = obs.exGen || {};
+
+  const atcdMedLines = ATCD_MEDICAUX
+    .filter(([k]) => a["med_" + k] === "Oui")
+    .map(([k, label]) => label).join(", ");
+  const atcdFamLines = ATCD_FAMILIAUX
+    .filter(([k]) => a["fam_" + k] === "Oui")
+    .map(([k, label]) => label).join(", ");
+
+  return `
+  <div style="font-family:Georgia,'Times New Roman',serif;color:#111;max-width:750px;margin:auto;">
+    <h1 style="text-align:center;font-size:20px;">OBSERVATION MÉDICALE</h1>
+    <p style="text-align:center;font-size:11px;color:#555;">Générée avec LIGHTSMED — ${new Date().toLocaleDateString("fr-FR")}</p>
+    <hr>
+    <h2 style="font-size:15px;">1. Identité</h2>
+    ${line("Nom", id.nom)}${line("Âge", id.age)}${line("Sexe", id.sexe)}
+    ${line("Situation familiale", id.situation)}${line("Origine", id.origine)}
+    ${line("Profession", id.profession)}${line("Couverture sociale", id.couverture)}
+
+    <h2 style="font-size:15px;">2. Motif de consultation</h2>
+    <p>${obs.motif || "-"}</p>
+
+    <h2 style="font-size:15px;">3. Antécédents</h2>
+    ${line("Médicaux", atcdMedLines || "aucun signalé")}
+    ${line("Chirurgicaux", a.chirurgie === "Oui" ? (a.chirurgieDetail || "oui") : "non")}
+    ${line("Tabac", a.tabac)}${line("Alcool", a.alcool)}
+    ${line("Allergies", a.allergie)}
+    ${line("Cycle menstruel", a.cycle)}${line("DDR", a.ddr)}
+    ${line("Contraception", a.contraception)}${line("Statut ménopausique", a.menopause)}
+    ${line("Fausses couches", a.fc)}${line("Accouchement", a.accouchement)}
+    ${line("Familiaux", atcdFamLines || "aucun signalé")}${line("Autres familiaux", a.familleAutre)}
+
+    <h2 style="font-size:15px;">4. Histoire de la maladie</h2>
+    <p>${h.texte || "-"}</p>
+
+    <h2 style="font-size:15px;">5. Examen général</h2>
+    ${line("Conscience", e.conscience)}
+    ${line("Glasgow", `${(parseInt(e.glasgowY)||0)+(parseInt(e.glasgowV)||0)+(parseInt(e.glasgowM)||0)}/15`)}
+    ${line("FR", e.fr)}${line("FC", e.fc)}${line("Température", e.temp)}
+    ${line("PA", e.pa)}${line("SaO2", e.sao2)}
+    ${line("Poids", e.poids)}${line("Taille", e.taille)}
+    ${line("IMC", document.getElementById("imcResult") ? document.getElementById("imcResult").value : "")}
+
+    <h2 style="font-size:15px;">6. Examen cutanéo-muqueux</h2>
+    ${line("Aspect", (obs.cutane||{}).aspect)}${line("Description", (obs.cutane||{}).texte)}
+
+    <h2 style="font-size:15px;">7. Examen ganglionnaire</h2>
+    ${line("Adénopathies", (obs.gg||{}).presence)}${line("Localisation", (obs.gg||{}).localisation)}
+    ${line("Consistance", (obs.gg||{}).consistance)}${line("Détails", (obs.gg||{}).autre)}
+
+    <h2 style="font-size:15px;">8. Examen abdominal</h2>
+    ${line("Inspection", (obs.abdo||{}).inspection)}${line("Flèche hépatique", (obs.abdo||{}).flecheHepat)}
+    ${line("Murphy", (obs.abdo||{}).murphy)}${line("Défense/contracture", (obs.abdo||{}).defense)}
+    ${line("McBurney", (obs.abdo||{}).mcburney)}${line("Masse", (obs.abdo||{}).masse)}
+    ${line("Percussion", (obs.abdo||{}).percussion)}${line("Transit", (obs.abdo||{}).transit)}
+
+    <h2 style="font-size:15px;">9. Examen neurologique</h2>
+    ${line("Marche", (obs.neuro||{}).marche)}${line("Romberg", (obs.neuro||{}).romberg)}
+    ${line("Force D", (obs.neuro||{}).forceD)}${line("Force G", (obs.neuro||{}).forceG)}
+    ${line("ROT", (obs.neuro||{}).rot)}${line("Babinski", (obs.neuro||{}).babinski)}
+    ${line("Coordination", (obs.neuro||{}).coordination)}${line("Sensibilité", (obs.neuro||{}).sensibilite)}
+
+    <h2 style="font-size:15px;">10. Examen cardiovasculaire</h2>
+    ${line("Auscultation", (obs.cardio||{}).ausc)}${line("Œdèmes MI", (obs.cardio||{}).oedeme)}
+    ${line("Turgescence jugulaire", (obs.cardio||{}).turgescence)}${line("Pouls périphériques", (obs.cardio||{}).pouls)}
+    ${line("Précisions", (obs.cardio||{}).texte)}
+
+    <h2 style="font-size:15px;">11. Examen pleuro-pulmonaire</h2>
+    ${line("Auscultation", (obs.pulmo||{}).ausc)}${line("Percussion", (obs.pulmo||{}).percussion)}
+    ${line("Tirage", (obs.pulmo||{}).tirage)}${line("Hippocratisme", (obs.pulmo||{}).hippocratisme)}
+    ${line("Précisions", (obs.pulmo||{}).texte)}
+
+    <h2 style="font-size:15px;">12. Examen ostéo-articulaire</h2>
+    <p>${(obs.osteo||{}).texte || "-"}</p>
+
+    <h2 style="font-size:15px;">13. Conclusion clinique</h2>
+    <p style="white-space:pre-wrap;">${obs.conclusion || "-"}</p>
+  </div>`;
+}
+
+function exportPdfPrint() {
+  const obs = collectFormIntoObs();
+  const html = buildReportHTML(obs);
+  let printDiv = document.getElementById("printArea");
+  if (!printDiv) {
+    printDiv = document.createElement("div");
+    printDiv.id = "printArea";
+    printDiv.style.display = "none";
+    document.body.appendChild(printDiv);
+  }
+  printDiv.innerHTML = html;
+  document.body.querySelectorAll("main, header, nav").forEach(el => el.style.display = "none");
+  printDiv.style.display = "block";
+  window.print();
+  setTimeout(() => {
+    printDiv.style.display = "none";
+    document.body.querySelectorAll("main, header, nav").forEach(el => el.style.display = "");
+  }, 500);
+}
+
+function exportWord() {
+  const obs = collectFormIntoObs();
+  const html = buildReportHTML(obs);
+  const fullHtml = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office'
+          xmlns:w='urn:schemas-microsoft-com:office:word'
+          xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset="utf-8"><title>Observation</title></head>
+    <body>${html}</body></html>`;
+  const blob = new Blob(['\ufeff', fullHtml], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const nom = (obs.identite && obs.identite.nom) ? obs.identite.nom.replace(/\s+/g, "_") : "observation";
+  a.href = url;
+  a.download = `Observation_${nom}_${Date.now()}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+
+// ===== js/semiologie.js =====
+// ============================================================
+// LIGHTSMED - semiologie.js
+// Affichage des fiches de sémiologie (contenu original défini
+// dans data.js) + petits schémas SVG faits maison (aucune image
+// externe, donc fonctionne 100% hors-ligne).
+// ============================================================
+
+const SEMIO_SVGS = {
+  coeur: `<svg class="semio-svg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="280" height="200" rx="10" fill="#f4f6f7" stroke="#dfe5e3"/>
+    <text x="150" y="26" text-anchor="middle" font-size="11" fill="#0a4f44" font-weight="bold">Foyers d'auscultation cardiaque</text>
+    <circle cx="200" cy="60" r="9" fill="#e74c3c"/><text x="215" y="64" font-size="10">Aortique</text>
+    <circle cx="100" cy="60" r="9" fill="#2980b9"/><text x="10" y="64" font-size="10">Pulmonaire</text>
+    <circle cx="150" cy="120" r="9" fill="#27ae60"/><text x="163" y="124" font-size="10">Tricuspide</text>
+    <circle cx="110" cy="170" r="9" fill="#8e44ad"/><text x="10" y="174" font-size="10">Mitral (pointe)</text>
+    <rect x="60" y="40" width="180" height="150" fill="none" stroke="#c9d3d1" stroke-dasharray="4"/>
+  </svg>`,
+  poumon: `<svg class="semio-svg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="280" height="200" rx="10" fill="#f4f6f7" stroke="#dfe5e3"/>
+    <text x="150" y="26" text-anchor="middle" font-size="11" fill="#0a4f44" font-weight="bold">Zones d'auscultation pulmonaire (dos)</text>
+    <ellipse cx="100" cy="70" rx="35" ry="25" fill="#dff2ee" stroke="#0f6b5c"/>
+    <ellipse cx="200" cy="70" rx="35" ry="25" fill="#dff2ee" stroke="#0f6b5c"/>
+    <ellipse cx="100" cy="110" rx="35" ry="25" fill="#dff2ee" stroke="#0f6b5c"/>
+    <ellipse cx="200" cy="110" rx="35" ry="25" fill="#dff2ee" stroke="#0f6b5c"/>
+    <ellipse cx="100" cy="150" rx="35" ry="25" fill="#dff2ee" stroke="#0f6b5c"/>
+    <ellipse cx="200" cy="150" rx="35" ry="25" fill="#dff2ee" stroke="#0f6b5c"/>
+    <text x="100" y="74" text-anchor="middle" font-size="9">Apex G</text>
+    <text x="200" y="74" text-anchor="middle" font-size="9">Apex D</text>
+    <text x="100" y="114" text-anchor="middle" font-size="9">Médio G</text>
+    <text x="200" y="114" text-anchor="middle" font-size="9">Médio D</text>
+    <text x="100" y="154" text-anchor="middle" font-size="9">Basale G</text>
+    <text x="200" y="154" text-anchor="middle" font-size="9">Basale D</text>
+  </svg>`,
+  ganglions: `<svg class="semio-svg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="280" height="200" rx="10" fill="#f4f6f7" stroke="#dfe5e3"/>
+    <text x="150" y="26" text-anchor="middle" font-size="11" fill="#0a4f44" font-weight="bold">Aires ganglionnaires cervicales (schéma)</text>
+    <ellipse cx="150" cy="130" rx="55" ry="80" fill="#fdf0ee" stroke="#c0392b" stroke-width="1"/>
+    <circle cx="150" cy="65" r="6" fill="#c0392b"/><text x="158" y="68" font-size="8">Sous-mentonnier</text>
+    <circle cx="125" cy="85" r="6" fill="#c0392b"/><text x="60" y="88" font-size="8">Sous-maxillaire</text>
+    <circle cx="175" cy="100" r="6" fill="#c0392b"/><text x="183" y="103" font-size="8">Parotidien</text>
+    <circle cx="115" cy="140" r="6" fill="#c0392b"/><text x="40" y="143" font-size="8">Jugulo-carotidien</text>
+    <circle cx="150" cy="200" r="6" fill="#c0392b"/><text x="158" y="203" font-size="8">Sus-claviculaire</text>
+  </svg>`
+};
+
+function renderSemioMenu() {
+  const menu = document.getElementById("semioMenu");
+  menu.innerHTML = "";
+  SEMIOLOGY.forEach((fiche, i) => {
+    const chip = document.createElement("button");
+    chip.className = "semio-chip" + (i === 0 ? " active" : "");
+    chip.textContent = fiche.icone + " " + fiche.titre;
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".semio-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      renderSemioContent(fiche.id);
+    });
+    menu.appendChild(chip);
+  });
+  renderSemioContent(SEMIOLOGY[0].id);
+}
+
+function renderSemioContent(id) {
+  const fiche = SEMIOLOGY.find(f => f.id === id);
+  const content = document.getElementById("semioContent");
+  if (!fiche) { content.innerHTML = ""; return; }
+  let html = `<div class="card"><h2>${fiche.icone} ${fiche.titre}</h2>`;
+  fiche.sections.forEach(sec => {
+    html += `<div class="semio-section"><h3>${sec.h}</h3><p>${sec.p}</p>`;
+    if (sec.svg && SEMIO_SVGS[sec.svg]) html += SEMIO_SVGS[sec.svg];
+    html += `</div>`;
+  });
+  html += `</div>`;
+  content.innerHTML = html;
+}
+
+
+// ===== js/assistant.js =====
+// ============================================================
+// LIGHTSMED - assistant.js
+// Mode par défaut : moteur socratique 100% hors-ligne, basé sur
+// une banque de cas cliniques courts liés à chaque fiche de
+// sémiologie, pour entraîner le raisonnement clinique.
+// Mode optionnel : si une clé API Claude est fournie, les
+// questions/réponses sont envoyées à l'API Anthropic (nécessite
+// alors une connexion internet — clairement indiqué à l'utilisateur).
+// ============================================================
+
+const CASE_BANK = {
+  cardio: [{
+    vignette: "Patient de 58 ans, hypertendu, se présente pour une dyspnée d'aggravation progressive depuis 2 semaines, avec œdèmes des membres inférieurs.",
+    questions: [
+      "Quels éléments de l'interrogatoire manquent pour classer sa dyspnée (échelle NYHA) ?",
+      "Quels signes rechercheriez-vous à l'inspection et à la palpation cardiovasculaire ?",
+      "Si vous entendez un souffle au foyer mitral irradiant à l'aisselle, à quoi pensez-vous ?"
+    ]
+  }],
+  pulmo: [{
+    vignette: "Patiente de 34 ans, fébrile à 39°C, toux productive et douleur thoracique augmentée à l'inspiration depuis 3 jours.",
+    questions: [
+      "Quel type de douleur thoracique évoque une atteinte pleurale ?",
+      "Que rechercheriez-vous à la palpation (vibrations vocales) et pourquoi ?",
+      "Une matité + souffle tubaire + crépitants en foyer évoquent quel syndrome ?"
+    ]
+  }],
+  abdo: [{
+    vignette: "Homme de 45 ans, douleur de la fosse iliaque droite depuis 12h, fébricule, nausées.",
+    questions: [
+      "Quel signe cliniquement classique recherchez-vous au point de McBurney ?",
+      "Quelle est la différence entre défense et contracture, et pourquoi est-ce important ?",
+      "Quel diagnostic évoquez-vous en priorité, et quelle est la conduite à tenir ?"
+    ]
+  }],
+  neuro: [{
+    vignette: "Patiente de 70 ans amenée pour une chute avec faiblesse du membre supérieur droit depuis ce matin.",
+    questions: [
+      "Comment testez-vous la force musculaire de façon comparative droite/gauche ?",
+      "Le signe de Babinski est-il présent normalement chez l'adulte ? Qu'évoque-t-il s'il est présent ?",
+      "Quel score utilisez-vous pour évaluer l'état de conscience, et comment se calcule-t-il ?"
+    ]
+  }],
+  gg: [{
+    vignette: "Jeune homme de 22 ans, adénopathie cervicale indolore, augmentant de volume depuis 3 semaines, sans fièvre.",
+    questions: [
+      "Quelles caractéristiques d'une adénopathie devez-vous décrire systématiquement ?",
+      "Une adénopathie dure, indolore et fixée oriente vers quelle famille de causes ?",
+      "Quel examen complémentaire simple demanderiez-vous en première intention ?"
+    ]
+  }],
+  cutane: [{
+    vignette: "Enfant de 6 ans, fièvre à 39.5°C, éruption purpurique ne s'effaçant pas à la vitropression, apparue en quelques heures.",
+    questions: [
+      "Comment différenciez-vous un purpura d'un érythème à l'examen clinique ?",
+      "Ce tableau (fièvre + purpura extensif) doit faire évoquer quelle urgence ?",
+      "Quelle est la conduite à tenir immédiate ?"
+    ]
+  }],
+  osteo: [{
+    vignette: "Femme de 50 ans, douleur du genou droit avec gonflement, réveils nocturnes et dérouillage matinal de 45 minutes.",
+    questions: [
+      "Ce type d'horaire de douleur (nocturne, dérouillage prolongé) est-il mécanique ou inflammatoire ?",
+      "Que recherchez-vous à l'inspection et à la palpation du genou ?",
+      "Quel signe recherchez-vous pour objectiver un épanchement articulaire du genou ?"
+    ]
+  }]
+};
+
+let iaState = { caseObj: null, qIndex: 0, theme: null, apiMode: false };
+
+function iaAddMsg(text, who) {
+  const chat = document.getElementById("iaChat");
+  const div = document.createElement("div");
+  div.className = "ia-msg " + who;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function themeIdFromLabel(label) {
+  const f = SEMIOLOGY.find(s => s.titre === label);
+  return f ? f.id : null;
+}
+
+function startClinicalCase() {
+  const select = document.querySelector('#tab-ia select[data-k="ia.appareil"]');
+  const label = select ? select.value : null;
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+  document.getElementById("iaChat").innerHTML = "";
+  document.getElementById("iaInputRow").style.display = "flex";
+
+  iaState.apiMode = !!apiKey;
+
+  if (!label) {
+    iaAddMsg("Veuillez d'abord choisir un appareil / thème ci-dessus.", "bot");
+    document.getElementById("iaInputRow").style.display = "none";
+    return;
+  }
+  const themeId = themeIdFromLabel(label);
+  const bank = CASE_BANK[themeId];
+  if (!bank) {
+    iaAddMsg("Pas encore de cas disponible pour ce thème en mode hors-ligne.", "bot");
+    return;
+  }
+  iaState.caseObj = bank[Math.floor(Math.random() * bank.length)];
+  iaState.qIndex = 0;
+  iaState.theme = label;
+
+  iaAddMsg("📋 Cas clinique : " + iaState.caseObj.vignette, "bot");
+  setTimeout(() => iaAskCurrentQuestion(), 300);
+}
+
+function iaAskCurrentQuestion() {
+  const q = iaState.caseObj.questions[iaState.qIndex];
+  if (q) iaAddMsg("❓ " + q, "bot");
+  else iaAddMsg("✅ Fin du cas. Vous pouvez lancer un nouveau cas quand vous le souhaitez.", "bot");
+}
+
+async function iaSend() {
+  const input = document.getElementById("iaUserInput");
+  const text = input.value.trim();
+  if (!text) return;
+  iaAddMsg(text, "user");
+  input.value = "";
+
+  if (iaState.apiMode) {
+    await iaAskClaudeAPI(text);
+    return;
+  }
+
+  // Mode hors-ligne : feedback socratique générique + question suivante
+  iaAddMsg("👍 Bonne piste — comparez toujours votre réponse à la fiche de sémiologie correspondante pour la valider et l'approfondir.", "bot");
+  iaState.qIndex++;
+  setTimeout(() => iaAskCurrentQuestion(), 300);
+}
+
+async function iaAskClaudeAPI(userText) {
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+  iaAddMsg("… (interrogation de l'assistant IA, connexion internet requise)", "bot");
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 400,
+        system: "Tu es un tuteur clinique qui utilise la méthode socratique pour aider un étudiant en médecine à raisonner sur un cas clinique, sans jamais donner directement le diagnostic final tant que l'étudiant n'a pas proposé sa propre hypothèse. Réponds en français, de façon brève et pédagogique.",
+        messages: [
+          { role: "user", content: `Cas clinique : ${iaState.caseObj.vignette}\nQuestion posée : ${iaState.caseObj.questions[iaState.qIndex]}\nRéponse de l'étudiant : ${userText}` }
+        ]
+      })
+    });
+    const data = await response.json();
+    const reply = (data.content && data.content.map(c => c.text || "").join("\n")) || "Réponse indisponible.";
+    document.querySelector("#iaChat .ia-msg.bot:last-child").remove();
+    iaAddMsg(reply, "bot");
+    iaState.qIndex++;
+    setTimeout(() => iaAskCurrentQuestion(), 300);
+  } catch (e) {
+    iaAddMsg("Impossible de contacter l'assistant IA (vérifiez la connexion internet et la clé API). Poursuite en mode hors-ligne.", "bot");
+    iaState.apiMode = false;
+  }
+}
+
+
+// ===== js/app.js =====
+// ============================================================
+// LIGHTSMED - app.js
+// Point d'entrée : navigation, rendu de l'historique, câblage
+// des boutons.
+// ============================================================
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add("active");
+  if (tabId === "tab-liste") renderObsList();
+}
+
+function renderObsList() {
+  const list = getAllObservations().sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+  const container = document.getElementById("listeObservations");
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state">Aucune observation enregistrée pour l'instant.<br>Créez-en une nouvelle avec le bouton ci-dessus.</div>`;
+    return;
+  }
+  container.innerHTML = "";
+  list.forEach(obs => {
+    const id = obs.identite || {};
+    const div = document.createElement("div");
+    div.className = "obs-card";
+    const dateStr = new Date(obs.updatedAt || obs.createdAt).toLocaleString("fr-FR");
+    div.innerHTML = `
+      <div class="meta">
+        <div class="title">${id.nom || "Sans nom"} ${id.age ? "(" + id.age + " ans)" : ""}</div>
+        <div class="sub">${obs.motif ? obs.motif.slice(0, 60) : "Pas de motif renseigné"}</div>
+        <div class="sub">${dateStr}</div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-act="open">Ouvrir</button>
+        <button class="btn" data-act="del">Suppr.</button>
+      </div>`;
+    div.querySelector('[data-act="open"]').addEventListener("click", () => openObservationForm(obs.id));
+    div.querySelector('[data-act="del"]').addEventListener("click", () => {
+      if (confirm("Supprimer définitivement cette observation ?")) {
+        deleteObservation(obs.id);
+        renderObsList();
+        showToast("Observation supprimée");
+      }
+    });
+    container.appendChild(div);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function doSave() {
+  const obs = collectFormIntoObs();
+  const saved = saveObservation(obs);
+  currentObs = saved;
+  showToast("Observation enregistrée ✔");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initFormFields();
+  renderSemioMenu();
+  renderObsList();
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("btnNouvelle").addEventListener("click", openNewObservationForm);
+  document.getElementById("btnSave").addEventListener("click", doSave);
+  document.getElementById("btnSave2").addEventListener("click", doSave);
+  document.getElementById("btnGenerateConclusion").addEventListener("click", generateConclusion);
+  document.getElementById("btnGenHdm").addEventListener("click", generateHdmText);
+  document.getElementById("btnPrintPdf").addEventListener("click", exportPdfPrint);
+  document.getElementById("btnExportWord").addEventListener("click", exportWord);
+
+  document.getElementById("btnStartCase").addEventListener("click", startClinicalCase);
+  document.getElementById("btnIaSend").addEventListener("click", iaSend);
+  document.getElementById("iaUserInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); iaSend(); }
+  });
+
+  // Prépare une observation vide par défaut au premier chargement
+  currentObs = emptyObservation();
+  fillFormFromObs(currentObs);
+
+  // Enregistrement du service worker pour le fonctionnement hors-ligne (PWA)
+  // (Pas de service worker dans cette version fichier unique — inutile en local)
+});
+
+
+</script>
+</body>
+</html>
